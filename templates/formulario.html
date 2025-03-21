@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="navbar"><span>Tiendex</span></div>
+
+    <div class="container">
+        <h2>Formulario de Contacto</h2>
+        <form method="POST">
+            <label for="cedula">Cédula/NIT:</label>
+            <input type="text" name="cedula" id="cedula" required>
+
+            <label for="nombre">Nombre y Apellidos:</label>
+            <input type="text" name="nombre" id="nombre" required>
+
+            <label for="telefono">Teléfono:</label>
+            <input type="text" name="telefono" id="telefono" required>
+
+            <label for="correo">Correo:</label>
+            <input type="email" name="correo" id="correo">
+
+            <label for="direccion">Dirección:</label>
+            <input type="text" name="direccion" id="direccion">
+
+            <label for="tipo">Tipo:</label>
+            <select name="tipo" id="tipo">
+                <option value="0">Persona Natural</option>
+                <option value="1">Persona Jurídica</option>
+            </select>
+
+            <button type="submit">Enviar</button>
+        </form>
+    </div>
+</body>
+</html>
