@@ -1,11 +1,21 @@
+<!-- para ser la primera version del html lo veo bien, que le añadiria para darle mas forma a la parte visual del aplicativo:
+ - en la parte del link le pondria tambien las librerias comunes como bootrap y material desgin de google
+ - a base a lo primero, cambiaria el navbar para que quede siempre estatico y que asi sea que el usuario baje, siempre este presente la barra de navegacion
+ - le pondria los placeholder en los campos de input para ser mas amigables con el usaurio 
+ - le puedes poner un footer para que quede bien la estructura html completa, head,body and footer y ahi darle manejo a las etiquetas
+ - recuerda que los campos cedula y telefono deben de ser numericos
+ - creo que en este aspecto puedes comenzar a mirar como se puede comunicar el html a traves de un script o algo para que se pueda notificar al usuario sobre si su proceso fue exitoso o no, o que tiene que corregir -->
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formulario</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
+
 <body>
     <div class="navbar"><span>Tiendex</span></div>
 
@@ -13,13 +23,13 @@
         <h2>Formulario de Contacto</h2>
         <form method="POST">
             <label for="cedula">Cédula/NIT:</label>
-            <input type="text" name="cedula" id="cedula" required>
+            <input type="number" name="cedula" id="cedula" required>
 
             <label for="nombre">Nombre y Apellidos:</label>
             <input type="text" name="nombre" id="nombre" required>
 
             <label for="telefono">Teléfono:</label>
-            <input type="text" name="telefono" id="telefono" required>
+            <input type="number" name="telefono" id="telefono" required>
 
             <label for="correo">Correo:</label>
             <input type="email" name="correo" id="correo">
@@ -37,4 +47,5 @@
         </form>
     </div>
 </body>
+
 </html>
