@@ -1,34 +1,45 @@
-document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("contactForm").addEventListener("submit", async function (event) {
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', function(event) {
         event.preventDefault();
 
-        let data = {
-            cedula: document.getElementById("cedula").value.trim(),
-            nombre: document.getElementById("nombre").value.trim(),
-            telefono: document.getElementById("telefono").value.trim(),
-            correo: document.getElementById("correo").value.trim(),
-            direccion: document.getElementById("direccion").value.trim(),
-            tipo: document.getElementById("tipo").value
+        let formData = {
+            cedula: document.getElementById('cedula').value.trim(),
+            nombre: document.getElementById('nombre').value.trim(),
+            telefono: document.getElementById('telefono').value.trim(),
+            correo: document.getElementById('correo').value.trim(),
+            direccion: document.getElementById('direccion').value.trim(),
+            tipo: document.getElementById('tipo').value.trim()
         };
 
-        let response = await fetch("/formulario", {
-            method: "POST",
+        fetch('/api/guardar', {
+            method: 'POST',
             headers: {
-                "Content-Type": "application/json"
+                'Content-Type': 'application/json'
             },
-            body: JSON.stringify(data)
-        });
-
-        let mensajeDiv = document.getElementById("mensaje");
-        mensajeDiv.innerHTML = "";
-
-        if (response.ok) {
-            let result = await response.json();
-            mensajeDiv.innerHTML = `<div class="alert alert-success">${result.mensaje}</div>`;
-        } else {
-            let errorResult = await response.json();
-            mensajeDiv.innerHTML = `<div class="alert alert-danger">${errorResult.errores.join("<br>")}</div>`;
-        }
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                Swal.fire({
+                    title: '¡Error!',
+                    html: data.error.replace(/\|/g, "<br>"),
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            } else {
+                Swal.fire({
+                    title: '¡Éxito!',
+                    text: 'Formulario enviado correctamente.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    form.reset();
+                });
+            }
+        })
+        .catch(error => console.error('Error:', error));
     });
 });
-
