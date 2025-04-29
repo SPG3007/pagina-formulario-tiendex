@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', function(event) {
         event.preventDefault();
 
-        let formData = {
+        const formData = {
             cedula: document.getElementById('cedula').value.trim(),
             nombre: document.getElementById('nombre').value.trim(),
             telefono: document.getElementById('telefono').value.trim(),
@@ -15,21 +15,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
         fetch('/api/guardar', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(formData)
         })
         .then(response => response.json())
         .then(data => {
             if (data.error) {
+
                 Swal.fire({
                     title: '¡Error!',
-                    html: data.error.replace(/\|/g, "<br>"),
+                    html: data.error.replace(/\|/g, '<br>'),
                     icon: 'error',
                     confirmButtonText: 'OK'
                 });
             } else {
+
                 Swal.fire({
                     title: '¡Éxito!',
                     text: 'Formulario enviado correctamente.',
@@ -40,6 +40,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
         })
-        .catch(error => console.error('Error:', error));
+        .catch(() => {
+            Swal.fire({
+                title: '¡Error!',
+                text: 'Hubo un problema al enviar el formulario.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
     });
 });
