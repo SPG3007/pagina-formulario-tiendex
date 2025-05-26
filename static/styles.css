@@ -1,5 +1,15 @@
 body {
-    padding-top: 60px; 
+    padding-top: 60px;
+}
+
+.bg-empresa-uno {
+    background-color: #f0f8ff;
+}
+.bg-empresa-dos {
+    background-color: #fff0f5;
+}
+.bg-empresa-tres {
+    background-color: #e6ffe6;
 }
 
 footer {

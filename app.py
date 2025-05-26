@@ -1,66 +1,72 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
-import re
+from flask import Flask, render_template, request, jsonify, redirect, url_for
+from werkzeug.exceptions import NotFound
 
 app = Flask(__name__)
-app.secret_key = "supersecretkey"
+
+# Datos de ejemplo: configuración de empresas
+empresas_config = {
+    "1": {
+        "acceso": True,
+        "insumos": {
+            "color_fondo": "#f0f8ff",
+            "titulo": "Formulario de Contacto 1"
+        }
+    },
+    "2": {
+        "acceso": False,
+        "insumos": {}
+    },
+    "3": {
+        "acceso": True,
+        "insumos": {
+            "color_fondo": "#fff8dc",
+            "titulo": "Formulario de Contacto 3"
+        }
+    }
+}
 
 
-empresas_validas = ["1", "2", "3"]  
+@app.route('/')
+def index_root():
+    return render_template("404.html"), 404
 
 
-def validar_datos(cedula, nombre, telefono, correo, direccion, tipo):
+@app.route('/<empresa_id>')
+def formulario_empresa(empresa_id):
+    empresa = empresas_config.get(empresa_id)
+    if empresa and empresa["acceso"]:
+        insumos = empresa["insumos"]
+        return render_template("formulario.html", insumos=insumos, empresa_id=empresa_id)
+    return render_template("404.html"), 404
+
+
+@app.route('/enviar', methods=['POST'])
+def enviar_datos():
+    data = request.get_json()
+
+    campos_obligatorios = ['cedula', 'nombre', 'telefono', 'tipo']
     errores = []
 
-    if not cedula.isdigit() or len(cedula) > 50:
-        errores.append("La cédula/NIT debe ser numérica y tener un máximo de 50 dígitos.")
-    
-    if not nombre or len(nombre) > 100:
-        errores.append("El nombre es obligatorio y debe tener un máximo de 100 caracteres.")
-    
-    if not telefono.isdigit() or len(telefono) > 50:
-        errores.append("El teléfono debe ser numérico y tener un máximo de 50 dígitos.")
-    
-    if correo and (len(correo) > 254 or not re.match(r"[^@]+@[^@]+\.[^@]+", correo)):
-        errores.append("El correo debe ser válido y tener un máximo de 254 caracteres.")
-    
-    if direccion and len(direccion) > 180:
-        errores.append("La dirección no debe exceder los 180 caracteres.")
-    
-    if tipo not in ["0", "1"]:
-        errores.append("El tipo de persona debe ser 0 (Natural) o 1 (Jurídica).")
-    
-    return " | ".join(errores) if errores else None
+    for campo in campos_obligatorios:
+        if not data.get(campo):
+            errores.append(f"El campo '{campo}' es obligatorio.")
 
+    if not data['cedula'].isdigit():
+        errores.append("La cédula/NIT debe contener solo números.")
 
-@app.route('/', methods=['GET'])
-def inicio():
-    return render_template('404.html')
+    if not data['telefono'].isdigit():
+        errores.append("El teléfono debe contener solo números.")
 
-@app.route('/<empresa_id>', methods=['GET', 'POST'])
-def formulario_empresa(empresa_id=None):
-    if empresa_id and empresa_id in empresas_validas:
-        return render_template('formulario.html', empresa_id=empresa_id)
-    return render_template('404.html')
+    if errores:
+        return jsonify({"success": False, "errores": errores}), 400
 
-@app.route('/api/guardar', methods=['POST'])
-def guardar_datos():
-    data = request.json
-
-    if not data:
-        return jsonify({'error': 'No se enviaron datos'}), 400
-
-    error = validar_datos(data.get('cedula', ''), data.get('nombre', ''), data.get('telefono', ''), 
-                          data.get('correo', ''), data.get('direccion', ''), data.get('tipo', ''))
-
-    if error:
-        return jsonify({'error': error}), 400
-
-    return jsonify({'mensaje': 'Datos guardados exitosamente'}), 200
+    return jsonify({"success": True, "mensaje": "Formulario enviado correctamente"}), 200
 
 
 @app.errorhandler(404)
-def not_found_error(error):
-    return render_template('404.html'), 404
+def pagina_no_encontrada(error):
+    return render_template("404.html"), 404
 
-if __name__ == "__main__":
+
+if __name__ == '__main__':
     app.run(debug=True)
