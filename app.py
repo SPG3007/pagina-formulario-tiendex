@@ -1,72 +1,91 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for
-from werkzeug.exceptions import NotFound
+import re
+import os
+from dotenv import load_dotenv
+import servicios as tdx
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+
+load_dotenv()
+
+url = os.getenv("URL_TIENDEX")
+tkn = os.getenv("KEY_TIENDEX")
 
 app = Flask(__name__)
-
-# Datos de ejemplo: configuración de empresas
-empresas_config = {
-    "1": {
-        "acceso": True,
-        "insumos": {
-            "color_fondo": "#f0f8ff",
-            "titulo": "Formulario de Contacto 1"
-        }
-    },
-    "2": {
-        "acceso": False,
-        "insumos": {}
-    },
-    "3": {
-        "acceso": True,
-        "insumos": {
-            "color_fondo": "#fff8dc",
-            "titulo": "Formulario de Contacto 3"
-        }
-    }
-}
+app.secret_key = "supersecretkey"
 
 
-@app.route('/')
-def index_root():
-    return render_template("404.html"), 404
 
+@app.route('/', methods=['GET'])
+def inicio():
+    return render_template('404.html')
 
-@app.route('/<empresa_id>')
-def formulario_empresa(empresa_id):
-    empresa = empresas_config.get(empresa_id)
-    if empresa and empresa["acceso"]:
-        insumos = empresa["insumos"]
-        return render_template("formulario.html", insumos=insumos, empresa_id=empresa_id)
-    return render_template("404.html"), 404
+@app.route('/<empresa_id>', methods=['GET', 'POST'])
+def formulario_empresa(empresa_id=None):
+    try:
+        # Verifica que empresa_id sea un número válido
+        empresa_id_int = int(empresa_id)
+    except (ValueError, TypeError):
+        return render_template('404.html')
 
+    # Validación contra lista de empresas válidas (asumiendo que son enteros)
+    data_empresa={}
+    data_empresa=tdx.buscarEmpresa(empresa_id,url,tkn)
+    codigo_empresa=data_empresa['codigo']
+    if codigo_empresa > 0:
+        return render_template('formulario.html', empresa_id=empresa_id_int)
 
-@app.route('/enviar', methods=['POST'])
-def enviar_datos():
-    data = request.get_json()
+    return render_template('404.html')
 
-    campos_obligatorios = ['cedula', 'nombre', 'telefono', 'tipo']
+@app.route('/api/guardar', methods=['POST'])
+def guardar_datos():
+    data = request.json
+
+    if not data:
+        return jsonify({'error': 'No se enviaron datos'}), 400
+
+    error = validar_datos(data.get('cedula', ''), data.get('nombre', ''), data.get('telefono', ''), 
+                          data.get('correo', ''), data.get('direccion', ''), data.get('tipo', ''))
+
+    if error:
+        return jsonify({'error': error}), 400
+    
+    form,info=tdx.ingresarCliente(data,url,tkn)
+
+    if form:
+        return jsonify({'mensaje': 'Datos guardados exitosamente'}), 200
+    else:
+        return jsonify({'error': info}), 400
+
+def validar_datos(cedula, nombre, telefono, correo, direccion, tipo):
     errores = []
-
-    for campo in campos_obligatorios:
-        if not data.get(campo):
-            errores.append(f"El campo '{campo}' es obligatorio.")
-
-    if not data['cedula'].isdigit():
-        errores.append("La cédula/NIT debe contener solo números.")
-
-    if not data['telefono'].isdigit():
-        errores.append("El teléfono debe contener solo números.")
-
-    if errores:
-        return jsonify({"success": False, "errores": errores}), 400
-
-    return jsonify({"success": True, "mensaje": "Formulario enviado correctamente"}), 200
-
+    if not cedula.isdigit() or len(cedula) > 50 or cedula =='' or cedula ==None or cedula== ' ':
+        #errores.append("La cédula/NIT debe ser numérica y tener un máximo de 50 dígitos.")
+        errores.append("El documento debe de ser válido.")
+    
+    if not nombre or len(nombre) > 100 or nombre =='' or nombre ==None or nombre== ' ':
+        #errores.append("El nombre es obligatorio y debe tener un máximo de 100 caracteres.")
+        errores.append("Ingrese un nombre válido.")
+    
+    if not telefono.isdigit() or len(telefono) > 50 or telefono =='' or telefono ==None or telefono== ' ':
+        #errores.append("El teléfono debe ser numérico y tener un máximo de 50 dígitos.")
+        errores.append("El teléfono debe ser numérico.")
+    
+    if correo and (len(correo) > 254 or not re.match(r"[^@]+@[^@]+\.[^@]+", correo)) or correo =='' or correo ==None or correo== ' ':
+        #errores.append("El correo debe ser válido y tener un máximo de 254 caracteres.")
+        errores.append("El correo debe ser válido.")
+    
+    if direccion and len(direccion) > 180 or direccion =='' or direccion ==None or direccion== ' ':
+        #errores.append("La dirección no debe exceder los 180 caracteres.")
+        errores.append("La dirección debe de ser válida.")
+    
+    if tipo not in ["0", "1"]:
+        #errores.append("El tipo de persona debe ser 0 (Natural) o 1 (Jurídica).")
+        errores.append("El tipo de persona debe ser Natural o Jurídica.")
+    
+    return " | ".join(errores) if errores else None
 
 @app.errorhandler(404)
-def pagina_no_encontrada(error):
-    return render_template("404.html"), 404
+def not_found_error(error):
+    return render_template('404.html'), 404
 
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)

@@ -1,19 +1,48 @@
 body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fafafa;
     padding-top: 60px;
-}
-
-.bg-empresa-uno {
-    background-color: #f0f8ff;
-}
-.bg-empresa-dos {
-    background-color: #fff0f5;
-}
-.bg-empresa-tres {
-    background-color: #e6ffe6;
 }
 
 footer {
     position: static;
     bottom: 0;
     width: 100%;
+}
+
+.card {
+    padding: 10px;
+    border-radius: 25px;
+    background-color: #ffffff !important;
+}
+
+card-body {
+    padding: 10px;
+    border-radius: 25px;
+    background-color: #ffffff;
+}
+
+.card-header {
+    padding: 10px;
+    border-radius: 25px;
+    background-color: #ffffff !important;
+}
+
+tr {
+    background-color: #ffffff;
+}
+
+.center {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    /* width: 50%; */
+}
+
+label {
+    font-weight: bold;
+}
+
+.btn {
+    border-radius: 24px;
 }
