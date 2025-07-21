@@ -12,8 +12,6 @@ tkn = os.getenv("KEY_TIENDEX")
 app = Flask(__name__)
 app.secret_key = "supersecretkey"
 
-
-
 @app.route('/', methods=['GET'])
 def inicio():
     return render_template('404.html')
@@ -21,18 +19,21 @@ def inicio():
 @app.route('/<empresa_id>', methods=['GET', 'POST'])
 def formulario_empresa(empresa_id=None):
     try:
-        # Verifica que empresa_id sea un número válido
         empresa_id_int = int(empresa_id)
     except (ValueError, TypeError):
         return render_template('404.html')
 
-    # Validación contra lista de empresas válidas (asumiendo que son enteros)
-    data_empresa={}
-    data_empresa=tdx.buscarEmpresa(empresa_id,url,tkn)
-    codigo_empresa=data_empresa['codigo']
-    if codigo_empresa > 0:
-        return render_template('formulario.html', empresa_id=empresa_id_int)
+    if not url or not tkn:
+        return render_template('404.html')  # Protege si faltan variables de entorno
 
+    data_empresa = tdx.buscarEmpresa(empresa_id, url, tkn)
+
+    if data_empresa.get('codigo', 0) > 0 and data_empresa.get('acceso', True):
+        insumos = {
+            "titulo": f"Formulario de contacto - Empresa {empresa_id}"
+        }
+        return render_template('formulario.html', insumos=insumos, empresa_id=empresa_id_int)
+    
     return render_template('404.html')
 
 @app.route('/api/guardar', methods=['POST'])
@@ -42,13 +43,13 @@ def guardar_datos():
     if not data:
         return jsonify({'error': 'No se enviaron datos'}), 400
 
-    error = validar_datos(data.get('cedula', ''), data.get('nombre', ''), data.get('telefono', ''), 
+    error = validar_datos(data.get('cedula', ''), data.get('nombre', ''), data.get('telefono', ''),
                           data.get('correo', ''), data.get('direccion', ''), data.get('tipo', ''))
 
     if error:
         return jsonify({'error': error}), 400
-    
-    form,info=tdx.ingresarCliente(data,url,tkn)
+
+    form, info = tdx.ingresarCliente(data, url, tkn)
 
     if form:
         return jsonify({'mensaje': 'Datos guardados exitosamente'}), 200
@@ -57,30 +58,19 @@ def guardar_datos():
 
 def validar_datos(cedula, nombre, telefono, correo, direccion, tipo):
     errores = []
-    if not cedula.isdigit() or len(cedula) > 50 or cedula =='' or cedula ==None or cedula== ' ':
-        #errores.append("La cédula/NIT debe ser numérica y tener un máximo de 50 dígitos.")
+    if not cedula.isdigit() or len(cedula) > 50 or not cedula.strip():
         errores.append("El documento debe de ser válido.")
-    
-    if not nombre or len(nombre) > 100 or nombre =='' or nombre ==None or nombre== ' ':
-        #errores.append("El nombre es obligatorio y debe tener un máximo de 100 caracteres.")
+    if not nombre or len(nombre) > 100 or not nombre.strip():
         errores.append("Ingrese un nombre válido.")
-    
-    if not telefono.isdigit() or len(telefono) > 50 or telefono =='' or telefono ==None or telefono== ' ':
-        #errores.append("El teléfono debe ser numérico y tener un máximo de 50 dígitos.")
+    if not telefono.isdigit() or len(telefono) > 50 or not telefono.strip():
         errores.append("El teléfono debe ser numérico.")
-    
-    if correo and (len(correo) > 254 or not re.match(r"[^@]+@[^@]+\.[^@]+", correo)) or correo =='' or correo ==None or correo== ' ':
-        #errores.append("El correo debe ser válido y tener un máximo de 254 caracteres.")
+    if correo and (len(correo) > 254 or not re.match(r"[^@]+@[^@]+\.[^@]+", correo)) or not correo.strip():
         errores.append("El correo debe ser válido.")
-    
-    if direccion and len(direccion) > 180 or direccion =='' or direccion ==None or direccion== ' ':
-        #errores.append("La dirección no debe exceder los 180 caracteres.")
+    if direccion and (len(direccion) > 180 or not direccion.strip()):
         errores.append("La dirección debe de ser válida.")
-    
     if tipo not in ["0", "1"]:
-        #errores.append("El tipo de persona debe ser 0 (Natural) o 1 (Jurídica).")
         errores.append("El tipo de persona debe ser Natural o Jurídica.")
-    
+
     return " | ".join(errores) if errores else None
 
 @app.errorhandler(404)

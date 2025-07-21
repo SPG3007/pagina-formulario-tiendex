@@ -51,7 +51,6 @@
 </head>
 <body>
 
-
     <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top shadow">
         <div class="container-fluid">
             <span class="navbar-brand mx-auto">{{ insumos.titulo }}</span>
@@ -72,7 +71,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="telefono" class="form-label">Teléfono</label>
-                    <input type="text" class="form-control" id="telefono" maxlength="50" placeholder="Ingresa tu teléfono" required>
+                    <input type="tel" class="form-control" id="telefono" maxlength="50" placeholder="Ingresa tu teléfono" required>
                 </div>
                 <div class="mb-3">
                     <label for="correo" class="form-label">Correo Electrónico</label>
@@ -94,12 +93,13 @@
             </form>
         </div>
     </div>
+
     <footer class="bg-light text-center py-3 mt-5 shadow">
         <p>&copy; Tiendex</p>
     </footer>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
-
 </body>
 </html>
+
 
